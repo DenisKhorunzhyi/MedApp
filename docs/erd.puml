@@ -1,0 +1,30 @@
+@startuml
+hide methods
+hide stereotypes
+class users { id : int <<PK>>\nemail : varchar\npassword_hash : varchar\nrole : varchar\nis_active : bool }
+class patient_profiles { id : int <<PK>>\nuser_id : int <<FK>>\nfirst_name : varchar\nlast_name : varchar\nbirth_date : varchar\nsex : varchar\nheight_cm : float }
+class vital_measurements { id : int <<PK>>\nuser_id : int <<FK>>\nsource_document_id : int <<FK>>\nmeasured_at : datetime\nweight_kg : float\nsystolic : int\ndiastolic : int\npulse : int\nspo2 : int\ntemperature : float }
+class lab_tests { id : int <<PK>>\nuser_id : int <<FK>>\nsource_document_id : int <<FK>>\ntitle : varchar\nlab_name : varchar\ncollected_at : datetime }
+class lab_results { id : int <<PK>>\nlab_test_id : int <<FK>>\nindicator_id : int <<FK>>\nvalue : float\nref_min_override : float\nref_max_override : float }
+class lab_indicator_definitions { id : int <<PK>>\ncode : varchar\nname : varchar\nunit : varchar\nref_min : float\nref_max : float\naliases : json\nmarked_low : float\nmarked_high : float }
+class documents { id : int <<PK>>\nuser_id : int <<FK>>\noriginal_name : varchar\nsha256 : varchar\ncategory : varchar }
+class document_extractions { id : int <<PK>>\ndocument_id : int <<FK>>\ntext : text\nstatus : varchar }
+class document_analyses { id : int <<PK>>\ndocument_id : int <<FK>>\nstatus : varchar\nlab_candidates : json\nvital_candidates : json\nwarnings_count : int\nimported_lab_test_id : int <<FK>>\nimported_vital_id : int <<FK>> }
+class alerts { id : int <<PK>>\nuser_id : int <<FK>>\nkind : varchar\nseverity : varchar\nmessage : text\nindicator_id : int <<FK>>\nread_at : datetime }
+class refresh_tokens { id : int <<PK>>\nuser_id : int <<FK>>\ntoken_hash : varchar\nexpires_at : datetime }
+class audit_logs { id : int <<PK>>\nuser_id : int <<FK>>\naction : varchar\nentity_type : varchar\nentity_id : varchar }
+users ||--|| patient_profiles
+users ||--o{ vital_measurements
+users ||--o{ lab_tests
+lab_tests ||--o{ lab_results
+lab_indicator_definitions ||--o{ lab_results
+users ||--o{ documents
+documents ||--|| document_extractions
+documents ||--o| document_analyses
+documents ||--o{ lab_tests
+documents ||--o{ vital_measurements
+users ||--o{ alerts
+lab_indicator_definitions ||--o{ alerts
+users ||--o{ refresh_tokens
+users ||--o{ audit_logs
+@enduml

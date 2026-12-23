@@ -1,0 +1,32 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+actor Patient
+actor Admin
+rectangle "React + TypeScript SPA" as Frontend
+rectangle "FastAPI Backend" as Backend {
+  [Auth]
+  [Patient Profile]
+  [Vitals]
+  [Laboratory]
+  [Documents]
+  [Document Parser]
+  [Alert Engine]
+  [Analytics]
+  [Reports]
+  [Admin API]
+}
+database PostgreSQL
+folder "Document Storage" as Storage
+cloud "Tesseract OCR" as OCR
+Patient --> Frontend
+Admin --> Frontend
+Frontend --> Backend : REST / JSON / multipart
+Backend --> PostgreSQL : SQLAlchemy
+[Documents] --> Storage
+[Documents] --> OCR : scanned PDF / image
+[Documents] --> [Document Parser] : extracted text
+[Document Parser] --> [Laboratory] : reviewable candidates
+[Laboratory] --> [Alert Engine] : confirmed results
+[Alert Engine] --> [Analytics]
+@enduml

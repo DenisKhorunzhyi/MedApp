@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+backend/storage/*
+!backend/storage/.gitkeep
+backend/test_storage/
+backend/test_medical.db
+*.zip
+.DS_Store

@@ -1,0 +1,39 @@
+name: medscope_bachelor
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-medscope}
+      POSTGRES_USER: ${POSTGRES_USER:-medscope}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medscope}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-medscope} -d ${POSTGRES_DB:-medscope}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-medscope}:${POSTGRES_PASSWORD:-medscope}@db:5432/${POSTGRES_DB:-medscope}
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-long-random-secret-before-production}
+      STORAGE_DIR: /app/storage
+      CORS_ORIGINS: http://localhost:8081,http://localhost:5173
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+    volumes:
+      - document_storage:/app/storage
+    ports:
+      - "8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+volumes:
+  postgres_data:
+  document_storage:

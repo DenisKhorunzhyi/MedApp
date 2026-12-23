@@ -1,0 +1,4 @@
+import {useQuery} from '@tanstack/react-query'
+import {request} from '../../shared/api'
+type Row={id:number;user_id:number|null;action:string;entity_type:string;entity_id:string|null;details:any;created_at:string}
+export function AuditPage(){const {data=[]}=useQuery({queryKey:['audit'],queryFn:()=>request<Row[]>('/admin/audit')});return <><header className="page-header"><div><span className="eyebrow">ADMIN</span><h1>Журнал подій</h1><p>Технічний аудит ключових змін у системі.</p></div></header><section className="panel"><div className="table-wrap"><table><thead><tr><th>Дата</th><th>User ID</th><th>Дія</th><th>Сутність</th><th>ID</th><th>Деталі</th></tr></thead><tbody>{data.map(x=><tr key={x.id}><td>{new Date(x.created_at).toLocaleString('uk-UA')}</td><td>{x.user_id??'—'}</td><td>{x.action}</td><td>{x.entity_type}</td><td>{x.entity_id??'—'}</td><td><code>{x.details?JSON.stringify(x.details):'—'}</code></td></tr>)}</tbody></table></div></section></>}
